@@ -1,13 +1,27 @@
-from enum import Enum
 from tkinter import ttk, constants, StringVar
 
+class Komento:
+    def __init__(self, sovelluslogiikka):
+        self._sovelluslogiikka = sovelluslogiikka
+    
+    def suorita(self, _arvo):
+        raise NotImplementedError
 
-class Komento(Enum):
-    SUMMA = 1
-    EROTUS = 2
-    NOLLAUS = 3
-    KUMOA = 4
+class Summa(Komento):
+    def suorita(self, arvo):
+        self._sovelluslogiikka.plus(arvo)
 
+class Erotus(Komento):
+    def suorita(self, arvo):
+        self._sovelluslogiikka.miinus(arvo)
+
+class Nollaus(Komento):
+    def suorita(self, _arvo):
+        self._sovelluslogiikka.nollaa()
+        
+class Kumoa(Komento):
+    def suorita(self, _arvo):
+        pass
 
 class Kayttoliittyma:
     def __init__(self, sovelluslogiikka, root):
@@ -24,27 +38,27 @@ class Kayttoliittyma:
         summa_painike = ttk.Button(
             master=self._root,
             text="Summa",
-            command=lambda: self._suorita_komento(Komento.SUMMA)
+            command=lambda: self._suorita_komento(Summa(self._sovelluslogiikka))
         )
 
         erotus_painike = ttk.Button(
             master=self._root,
             text="Erotus",
-            command=lambda: self._suorita_komento(Komento.EROTUS)
+            command=lambda: self._suorita_komento(Erotus(self._sovelluslogiikka))
         )
 
         self._nollaus_painike = ttk.Button(
             master=self._root,
             text="Nollaus",
             state=constants.DISABLED,
-            command=lambda: self._suorita_komento(Komento.NOLLAUS)
+            command=lambda: self._suorita_komento(Nollaus(self._sovelluslogiikka))
         )
 
         self._kumoa_painike = ttk.Button(
             master=self._root,
             text="Kumoa",
             state=constants.DISABLED,
-            command=lambda: self._suorita_komento(Komento.KUMOA)
+            command=lambda: self._suorita_komento(Kumoa(self._sovelluslogiikka))
         )
 
         tulos_teksti.grid(columnspan=4)
@@ -61,15 +75,8 @@ class Kayttoliittyma:
             arvo = int(self._syote_kentta.get())
         except Exception:
             pass
-
-        if komento == Komento.SUMMA:
-            self._sovelluslogiikka.plus(arvo)
-        elif komento == Komento.EROTUS:
-            self._sovelluslogiikka.miinus(arvo)
-        elif komento == Komento.NOLLAUS:
-            self._sovelluslogiikka.nollaa()
-        elif komento == Komento.KUMOA:
-            pass
+        
+        komento.suorita(arvo)
 
         self._kumoa_painike["state"] = constants.NORMAL
 
