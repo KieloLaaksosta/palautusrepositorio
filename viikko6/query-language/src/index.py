@@ -40,6 +40,20 @@ def main():
         
     filtered_with_all = stats.matches(All())
     print(len(filtered_with_all))
+    
+    print(15 * "-")
+    
+    matcher = And(
+        HasAtLeast(70, "points"),
+        Or(
+            PlaysIn("COL"),
+            PlaysIn("FLA"),
+            PlaysIn("BOS")
+        )
+    )
+    
+    for player in stats.matches(matcher):
+            print(player)
 
 
 
