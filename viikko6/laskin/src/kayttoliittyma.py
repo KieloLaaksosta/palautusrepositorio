@@ -21,7 +21,7 @@ class Nollaus(Komento):
         
 class Kumoa(Komento):
     def suorita(self, _arvo):
-        pass
+        self._sovelluslogiikka.palauta()
 
 class Kayttoliittyma:
     def __init__(self, sovelluslogiikka, root):
