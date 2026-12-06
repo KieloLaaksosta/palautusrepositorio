@@ -1,3 +1,7 @@
+class All:
+    def test(self, _player):
+        return True
+
 class Not:
     def __init__(self, matcher):
         self._matcher = matcher
