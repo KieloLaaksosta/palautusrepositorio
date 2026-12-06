@@ -1,0 +1,5 @@
+Agentin ensimäinen suunnitelma sisäli vain tiivistelmän ohjeista. Siinä mainittiin ominaisuudet ja rajaukset. Tiivsitettynä Kun agenttia pyydettiin tekemään toteutettavat suunnitelma, set tuotti 4 vaihesien suunitelman toteuta, testaa, toteuta, testaa. Suunnitelman vaiheet olivat edelleen melko suuria mutta hyväksyin sen.
+
+Suunnitelma oli selkeä, mutta inkrementit ehkä hieman liian suuria. Agentti kuitenkin noudatti suunitelmaa koodia kirjoittaessa ja tuotti ensimäisellä askeleella selvää koodia. Seuraavalla askeleella agentin koodi meni kuitenkin mössöksi. Parse metodin keskellä on luokan määrittely. Toimintaa ei ole jaettu kokonaan selkeästi funktioihin vaan parse metodi tekee useampaa tehtvää kun taas apu funktiot pysyvät lähinnä omissa asioissaan. Agentti käyttää querybuilderia vain pintapuolisesti yksittäisten matcherin luomiseen ja toteuttaa muuten kyselyn kasaamisen itse, mikä voin vaikeuttaa koodin lukemista.
+
+Opin ainakin että ensikerralla kun laitan agentin töihin pyydän sitä suunnitelemaan luokan rakenteen vesiputousmaisesti etukäteen.
