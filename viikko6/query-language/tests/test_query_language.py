@@ -31,6 +31,27 @@ class ParseClauseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse("goals = 10")
 
+    def test_combines_clauses_with_and_and_or(self):
+        query = "team = PHI and assists >= 10 and goals < 10 or team = EDM and points >= 50"
+        self.assertTrue(parse(query).test(Player("PHI player", "PHI", 9, 10)))
+        self.assertTrue(parse(query).test(Player("EDM player", "EDM", 30, 20)))
+        self.assertFalse(parse(query).test(Player("Other player", "NYR", 30, 20)))
+
+    def test_and_has_precedence_over_or(self):
+        query = "team = PHI or team = EDM and goals >= 10"
+        self.assertTrue(parse(query).test(Player("PHI player", "PHI", 0, 0)))
+        self.assertFalse(parse(query).test(Player("EDM player", "EDM", 9, 0)))
+
+    def test_not_has_precedence_over_and(self):
+        query = "not team = PHI and goals >= 10"
+        self.assertFalse(parse(query).test(Player("PHI player", "PHI", 15, 0)))
+        self.assertTrue(parse(query).test(Player("NYR player", "NYR", 15, 0)))
+
+    def test_rejects_incomplete_and_extra_tokens(self):
+        for query in ("team = NYR and", "or goals >= 10", "team = NYR goals < 10"):
+            with self.subTest(query=query), self.assertRaises(ValueError):
+                parse(query)
+
 
 if __name__ == "__main__":
     unittest.main()
