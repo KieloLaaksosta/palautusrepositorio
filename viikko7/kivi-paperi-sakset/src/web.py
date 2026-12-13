@@ -1,6 +1,9 @@
 """Flask-käyttöliittymä kivi-paperi-sakset-pelille."""
 
 import os
+import time
+from collections import OrderedDict
+from dataclasses import dataclass
 from uuid import uuid4
 
 from flask import Flask, abort, redirect, render_template, request, session, url_for
@@ -15,7 +18,34 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "kehityskayton-salainen-avain")
 
 # Peliluokat ja niiden tekoälymuisti pysyvät palvelimen puolella istuntojen välillä.
-pelit = {}
+PELIT_MAX_MAARA = 1000
+PELI_TTL_SEKUNTIA = 60 * 60
+
+
+@dataclass
+class PeliIstunto:
+    peli: object
+    viimeksi_kaytetty: float
+
+
+pelit = OrderedDict()
+
+
+def _siivoa_pelit(nyt=None):
+    """Poistaa vanhentuneet pelit ja rajaa tallennettujen pelien määrän."""
+    if nyt is None:
+        nyt = time.monotonic()
+
+    vanhentuneet = [
+        peli_id
+        for peli_id, istunto in pelit.items()
+        if nyt - istunto.viimeksi_kaytetty >= PELI_TTL_SEKUNTIA
+    ]
+    for peli_id in vanhentuneet:
+        pelit.pop(peli_id, None)
+
+    while len(pelit) > PELIT_MAX_MAARA:
+        pelit.popitem(last=False)
 
 PELIMUODOT = {
     "ihminen": ("Ihminen vastaan ihminen", luo_kaksinpeli),
@@ -30,7 +60,15 @@ SIIRROT = {
 
 
 def nykyinen_peli():
-    return pelit.get(session.get("peli_id"))
+    _siivoa_pelit()
+    peli_id = session.get("peli_id")
+    istunto = pelit.get(peli_id)
+    if istunto is None:
+        return None
+
+    istunto.viimeksi_kaytetty = time.monotonic()
+    pelit.move_to_end(peli_id)
+    return istunto.peli
 
 
 @app.get("/")
@@ -71,8 +109,14 @@ def uusi_peli():
         abort(400, description="Tuntematon pelimuoto")
 
     pelin_nimi, luo_peli = PELIMUODOT[pelimuoto]
+    vanha_peli_id = session.get("peli_id")
+    if vanha_peli_id is not None:
+        pelit.pop(vanha_peli_id, None)
+
+    _siivoa_pelit()
     peli_id = str(uuid4())
-    pelit[peli_id] = luo_peli()
+    pelit[peli_id] = PeliIstunto(luo_peli(), time.monotonic())
+    _siivoa_pelit()
     session["peli_id"] = peli_id
     session["pelin_nimi"] = pelin_nimi
     session.pop("viimeiset_siirrot", None)
@@ -128,4 +172,4 @@ def pelaa():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
