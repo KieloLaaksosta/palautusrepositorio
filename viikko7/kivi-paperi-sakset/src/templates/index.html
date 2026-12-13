@@ -66,7 +66,7 @@
           <section class="card round-result game-over" aria-live="polite">
             <p class="eyebrow">Peli päättyi</p>
             <h2>{{ voittaja }} voitti pelin!</h2>
-            <p>Ensimmäisenä viiteen voittoon yltänyt voittaa.</p>
+            <p>Vähintään kolme voittoa ja kahden pisteen johto ratkaisevat pelin.</p>
             <form action="{{ url_for('uusi_peli') }}" method="post">
               <input type="hidden" name="pelimuoto" value="{{ 'ihminen' if pelin_nimi == 'Ihminen vastaan ihminen' else 'parannettu' if pelin_nimi == 'Parannettu tekoäly' else 'tekoaly' }}">
               <button class="primary-button" type="submit">Pelaa uudelleen</button>
