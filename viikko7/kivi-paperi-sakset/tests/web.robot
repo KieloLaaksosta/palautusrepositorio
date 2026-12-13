@@ -31,6 +31,16 @@ Tekoälypeli Näyttää Vastustajan Siirron
     Get Text    .score-card:nth-child(3) strong    ==    1
     Get Text    .result-text    ==    Tietokone voitti kierroksen!
 
+Parannetun Tekoälyn Muisti Näytetään
+    Click    css=form:has(input[name="pelimuoto"][value="parannettu"]) button
+    Click    css=.memory-card summary
+    Get Text    .memory-card    *=    Muisti on vielä tyhjä
+    Click    css=label:has(input[name="eka_siirto"][value="s"])
+    Click    css=button.primary-button
+    Click    css=.memory-card summary
+    Get Text    .memory-list    *=    Sakset
+    Get Text    .memory-card    *=    etsii, mitä siirtoja olet tehnyt aiemmin
+
 Pelimuodon Voi Vaihtaa Pelin Aikana
     Click    css=form:has(input[name="pelimuoto"][value="tekoaly"]) button
     Click    text=Vaihda pelimuotoa

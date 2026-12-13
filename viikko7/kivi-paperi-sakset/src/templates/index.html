@@ -37,6 +37,23 @@
           <div class="score-card"><span class="score-label">{{ 'Pelaaja 2' if pelin_nimi == 'Ihminen vastaan ihminen' else 'Tietokone' }}</span><strong>{{ peli.tuomari.tokan_pisteet }}</strong></div>
         </section>
 
+        {% if tekoalyn_muisti is not none %}
+          <details class="memory-card card">
+            <summary>Kurkista parannetun tekoälyn muistiin</summary>
+            <p>Tekoäly muistaa sinun viimeisimmät siirtosi ja etsii, mitä siirtoja olet tehnyt aiemmin saman siirron jälkeen. Näiden toistuvien kuvioiden perusteella se valitsee vastauksensa.</p>
+            {% if tekoalyn_muisti %}
+              <ol class="memory-list" aria-label="Tekoälyn muistamat siirrot">
+                {% for siirto in tekoalyn_muisti %}
+                  <li>{{ siirrot[siirto][1] }} {{ siirrot[siirto][0] }}</li>
+                {% endfor %}
+              </ol>
+              <p class="memory-note">Vanhin siirto ensin, uusin viimeisenä. Muistiin mahtuu enintään 10 siirtoa.</p>
+            {% else %}
+              <p class="memory-note">Muisti on vielä tyhjä. Pelaa kierros, niin tekoäly alkaa kerätä siirtojasi.</p>
+            {% endif %}
+          </details>
+        {% endif %}
+
         {% if viimeiset_siirrot %}
           <section class="round-result card" aria-live="polite">
             <p class="eyebrow">Viimeisin kierros</p>

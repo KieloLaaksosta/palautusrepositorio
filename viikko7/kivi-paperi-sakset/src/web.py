@@ -41,6 +41,11 @@ def etusivu():
         pelimuodot=PELIMUODOT,
         siirrot=SIIRROT,
         peli=peli,
+        tekoalyn_muisti=(
+            peli.tekoaly.muistin_sisalto()
+            if peli is not None and session.get("pelin_nimi") == PELIMUODOT["parannettu"][0]
+            else None
+        ),
         pelin_nimi=session.get("pelin_nimi"),
         voittaja=(
             "Pelaaja 1"
