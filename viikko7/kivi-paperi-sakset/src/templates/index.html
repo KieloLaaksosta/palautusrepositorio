@@ -45,6 +45,17 @@
           </section>
         {% endif %}
 
+        {% if voittaja %}
+          <section class="card round-result game-over" aria-live="polite">
+            <p class="eyebrow">Peli päättyi</p>
+            <h2>{{ voittaja }} voitti pelin!</h2>
+            <p>Ensimmäisenä viiteen voittoon yltänyt voittaa.</p>
+            <form action="{{ url_for('uusi_peli') }}" method="post">
+              <input type="hidden" name="pelimuoto" value="{{ 'ihminen' if pelin_nimi == 'Ihminen vastaan ihminen' else 'parannettu' if pelin_nimi == 'Parannettu tekoäly' else 'tekoaly' }}">
+              <button class="primary-button" type="submit">Pelaa uudelleen</button>
+            </form>
+          </section>
+        {% else %}
         <section class="card play-card">
           <div class="section-heading">
             <div><p class="eyebrow">{{ pelin_nimi }}</p><h2>Valitse siirto</h2></div>
@@ -81,6 +92,7 @@
             <button class="primary-button" type="submit">Pelaa kierros <span aria-hidden="true">→</span></button>
           </form>
         </section>
+        {% endif %}
         <div class="change-mode"><a class="text-button" href="{{ url_for('valitse_pelimuoto') }}">Vaihda pelimuotoa</a></div>
       {% endif %}
       <footer>Tehty tutulla pelilogiikalla, täysin selaimessa pelattavaksi.</footer>

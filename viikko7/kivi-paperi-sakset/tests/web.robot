@@ -36,6 +36,17 @@ Pelimuodon Voi Vaihtaa Pelin Aikana
     Click    text=Vaihda pelimuotoa
     Get Text    h2    ==    Valitse pelimuoto
 
+Peli Päättyy Kun Pelaaja Saa Viisi Voittoa
+    Click    text=Ihminen vastaan ihminen
+    FOR    ${i}    IN RANGE    5
+        Click    css=label:has(input[name="eka_siirto"][value="p"])
+        Click    css=label:has(input[name="toka_siirto"][value="k"])
+        Click    css=button.primary-button
+    END
+    Get Text    .score-card:nth-child(1) strong    ==    5
+    Get Text    .game-over h2    ==    Pelaaja 1 voitti pelin!
+    Get Element Count    css=form[action="/pelaa"]    ==    0
+
 *** Keywords ***
 Avaa peli
     New Context

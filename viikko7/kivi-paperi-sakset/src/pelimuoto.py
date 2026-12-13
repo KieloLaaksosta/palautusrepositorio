@@ -7,7 +7,7 @@ class Pelimuoto(ABC):
         self.tuomari = Tuomari()
 
     def pelaa(self):
-        while True:
+        while not self.tuomari.peli_paattynyt:
             ekan_siirto = self.hae_ekan_siirto()
             if not self._onko_ok_siirto(ekan_siirto):
                 break
@@ -19,6 +19,10 @@ class Pelimuoto(ABC):
             self.tulosta_siirrot(*siirrot)
             print(self.tuomari)
 
+        if self.tuomari.voittaja == 1:
+            print("Ensimmäinen pelaaja voitti pelin!")
+        elif self.tuomari.voittaja == 2:
+            print("Toinen pelaaja voitti pelin!")
         print("Kiitos!")
         print(self.tuomari)
 
@@ -31,6 +35,8 @@ class Pelimuoto(ABC):
 
     def pelaa_kierros(self, ekan_siirto, tokan_siirto=None):
         """Pelaa yhden kierroksen ja palauttaa siirrot tai None virheellisillä siirroilla."""
+        if self.tuomari.peli_paattynyt:
+            return None
         if not self._onko_ok_siirto(ekan_siirto):
             return None
 
@@ -38,7 +44,6 @@ class Pelimuoto(ABC):
         if not self._onko_ok_siirto(tokan_siirto):
             return None
 
-        self.tulosta_siirrot(ekan_siirto, tokan_siirto)
         self.tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
         return ekan_siirto, tokan_siirto
 

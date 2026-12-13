@@ -42,6 +42,17 @@ def etusivu():
         siirrot=SIIRROT,
         peli=peli,
         pelin_nimi=session.get("pelin_nimi"),
+        voittaja=(
+            "Pelaaja 1"
+            if peli is not None and peli.tuomari.voittaja == 1
+            else (
+                "Pelaaja 2"
+                if session.get("pelin_nimi") == PELIMUODOT["ihminen"][0]
+                else "Tietokone"
+            )
+            if peli is not None and peli.tuomari.voittaja == 2
+            else None
+        ),
         viimeiset_siirrot=session.get("viimeiset_siirrot"),
         kierroksen_tulos=session.get("kierroksen_tulos"),
         virhe=session.pop("virhe", None),
@@ -79,6 +90,8 @@ def valitse_pelimuoto():
 def pelaa():
     peli = nykyinen_peli()
     if peli is None:
+        return redirect(url_for("etusivu"))
+    if peli.tuomari.peli_paattynyt:
         return redirect(url_for("etusivu"))
 
     ekan_siirto = request.form.get("eka_siirto")
