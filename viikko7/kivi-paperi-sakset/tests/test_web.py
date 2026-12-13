@@ -50,6 +50,21 @@ class PelienSiivousTest(unittest.TestCase):
                 self.assertNotEqual(flask_session["peli_id"], vanha_peli_id)
                 self.assertNotIn(vanha_peli_id, web.pelit)
 
+    def test_pelin_voittajaksi_ilmoitetaan_oikea_toisen_pelaajan_voittaessa(self):
+        client = web.app.test_client()
+
+        with client:
+            client.post("/uusi-peli", data={"pelimuoto": "ihminen"})
+            for _ in range(3):
+                client.post(
+                    "/pelaa", data={"eka_siirto": "k", "toka_siirto": "p"}
+                )
+
+            vastaus = client.get("/")
+
+        self.assertIn(b"Pelaaja 2 voitti pelin!", vastaus.data)
+        self.assertNotIn(b"Pelaaja 1 voitti pelin!", vastaus.data)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -71,6 +71,17 @@ def nykyinen_peli():
     return istunto.peli
 
 
+def pelin_voittajan_nimi(peli, pelin_nimi):
+    """Palauttaa pelin voittajan nimen pelimuodon perusteella."""
+    if peli is None or peli.tuomari.voittaja is None:
+        return None
+    if peli.tuomari.voittaja == 1:
+        return "Pelaaja 1"
+    if pelin_nimi == PELIMUODOT["ihminen"][0]:
+        return "Pelaaja 2"
+    return "Tietokone"
+
+
 @app.get("/")
 def etusivu():
     peli = nykyinen_peli()
@@ -85,17 +96,7 @@ def etusivu():
             else None
         ),
         pelin_nimi=session.get("pelin_nimi"),
-        voittaja=(
-            "Pelaaja 1"
-            if peli is not None and peli.tuomari.voittaja == 1
-            else (
-                "Pelaaja 2"
-                if session.get("pelin_nimi") == PELIMUODOT["ihminen"][0]
-                else "Tietokone"
-            )
-            if peli is not None and peli.tuomari.voittaja == 2
-            else None
-        ),
+        voittaja=pelin_voittajan_nimi(peli, session.get("pelin_nimi")),
         viimeiset_siirrot=session.get("viimeiset_siirrot"),
         kierroksen_tulos=session.get("kierroksen_tulos"),
         virhe=session.pop("virhe", None),
