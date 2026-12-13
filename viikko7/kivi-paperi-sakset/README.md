@@ -17,3 +17,24 @@ ihmistä, perinteistä tekoälyä tai parannettua tekoälyä vastaan.
 
 Tuotantokäytössä aseta Flask-istunnon salaisuus ympäristömuuttujaan
 `SECRET_KEY`. Oletusarvo on tarkoitettu vain paikalliseen kehityskäyttöön.
+
+## Robot Framework -testit
+
+Asenna myös kehitysriippuvuudet ja selaintuki:
+
+```bash
+uv sync --all-groups
+uv run rfbrowser init
+```
+
+Käynnistä web-sovellus toisessa terminaalissa porttiin 5001:
+
+```bash
+uv run python -c "import sys; sys.path.insert(0, 'src'); from web import app; app.run(port=5001)"
+```
+
+Aja testit:
+
+```bash
+uv run robot tests
+```
