@@ -12,12 +12,11 @@ class Pelimuoto(ABC):
             if not self._onko_ok_siirto(ekan_siirto):
                 break
 
-            tokan_siirto = self.hae_tokan_siirto(ekan_siirto)
-            if not self._onko_ok_siirto(tokan_siirto):
+            siirrot = self.pelaa_kierros(ekan_siirto)
+            if siirrot is None:
                 break
 
-            self.tulosta_siirrot(ekan_siirto, tokan_siirto)
-            self.tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
+            self.tulosta_siirrot(*siirrot)
             print(self.tuomari)
 
         print("Kiitos!")
@@ -27,8 +26,21 @@ class Pelimuoto(ABC):
         return input("Ensimmäisen pelaajan siirto: ")
 
     @abstractmethod
-    def hae_tokan_siirto(self, ekan_siirto):
+    def hae_tokan_siirto(self, ekan_siirto, tokan_siirto=None):
         """Palauttaa toisen pelaajan siirron ensimmäisen siirron perusteella."""
+
+    def pelaa_kierros(self, ekan_siirto, tokan_siirto=None):
+        """Pelaa yhden kierroksen ja palauttaa siirrot tai None virheellisillä siirroilla."""
+        if not self._onko_ok_siirto(ekan_siirto):
+            return None
+
+        tokan_siirto = self.hae_tokan_siirto(ekan_siirto, tokan_siirto)
+        if not self._onko_ok_siirto(tokan_siirto):
+            return None
+
+        self.tulosta_siirrot(ekan_siirto, tokan_siirto)
+        self.tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
+        return ekan_siirto, tokan_siirto
 
     def tulosta_siirrot(self, _ekan_siirto, _tokan_siirto):
         """Pelimuoto voi näyttää siirroista lisätietoa."""

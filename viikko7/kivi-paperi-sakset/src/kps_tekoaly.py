@@ -7,7 +7,7 @@ class KPSTekoaly(Pelimuoto):
         self.tekoaly = tekoaly
         super().__init__()
 
-    def hae_tokan_siirto(self, ekan_siirto):
+    def hae_tokan_siirto(self, ekan_siirto, _tokan_siirto=None):
         siirto = self.tekoaly.anna_siirto()
         self.tekoaly.aseta_siirto(ekan_siirto)
         return siirto

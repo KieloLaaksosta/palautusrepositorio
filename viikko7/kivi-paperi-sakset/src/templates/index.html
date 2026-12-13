@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kivi, paperi, sakset</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">Klassinen peli</p>
+        <h1>Kivi, paperi, sakset</h1>
+        <p>Valitse siirtosi ja katso, kumpi vie kierroksen.</p>
+      </header>
+
+      {% if virhe %}<p class="notice" role="alert">{{ virhe }}</p>{% endif %}
+
+      {% if not peli %}
+        <section class="card setup">
+          <h2>Valitse pelimuoto</h2>
+          <div class="mode-grid">
+            {% for avain, (nimi, _) in pelimuodot.items() %}
+              <form action="{{ url_for('uusi_peli') }}" method="post">
+                <input type="hidden" name="pelimuoto" value="{{ avain }}">
+                <button class="mode-button" type="submit">
+                  <span>{{ nimi }}</span><span class="arrow" aria-hidden="true">→</span>
+                </button>
+              </form>
+            {% endfor %}
+          </div>
+        </section>
+      {% else %}
+        <section class="scoreboard" aria-label="Pelitilanne">
+          <div class="score-card"><span class="score-label">Pelaaja 1</span><strong>{{ peli.tuomari.ekan_pisteet }}</strong></div>
+          <div class="score-card draw"><span class="score-label">Tasapelit</span><strong>{{ peli.tuomari.tasapelit }}</strong></div>
+          <div class="score-card"><span class="score-label">{{ 'Pelaaja 2' if pelin_nimi == 'Ihminen vastaan ihminen' else 'Tietokone' }}</span><strong>{{ peli.tuomari.tokan_pisteet }}</strong></div>
+        </section>
+
+        {% if viimeiset_siirrot %}
+          <section class="round-result card" aria-live="polite">
+            <p class="eyebrow">Viimeisin kierros</p>
+            <p class="versus"><span>{{ siirrot[viimeiset_siirrot[0]][1] }} {{ siirrot[viimeiset_siirrot[0]][0] }}</span><b>vs.</b><span>{{ siirrot[viimeiset_siirrot[1]][1] }} {{ siirrot[viimeiset_siirrot[1]][0] }}</span></p>
+            <p class="result-text">{{ kierroksen_tulos }}</p>
+          </section>
+        {% endif %}
+
+        <section class="card play-card">
+          <div class="section-heading">
+            <div><p class="eyebrow">{{ pelin_nimi }}</p><h2>Valitse siirto</h2></div>
+            <form action="{{ url_for('uusi_peli') }}" method="post">
+              <input type="hidden" name="pelimuoto" value="{{ 'ihminen' if pelin_nimi == 'Ihminen vastaan ihminen' else 'parannettu' if pelin_nimi == 'Parannettu tekoäly' else 'tekoaly' }}">
+              <button class="text-button" type="submit">Aloita alusta</button>
+            </form>
+          </div>
+          <form action="{{ url_for('pelaa') }}" method="post">
+            <fieldset>
+              <legend>{{ 'Pelaaja 1' if pelin_nimi == 'Ihminen vastaan ihminen' else 'Sinun siirtosi' }}</legend>
+              <div class="move-grid">
+                {% for avain, (nimi, emoji) in siirrot.items() %}
+                  <label class="move-option">
+                    <input type="radio" name="eka_siirto" value="{{ avain }}" required>
+                    <span class="move-tile"><span class="emoji">{{ emoji }}</span><span>{{ nimi }}</span></span>
+                  </label>
+                {% endfor %}
+              </div>
+            </fieldset>
+            {% if pelin_nimi == 'Ihminen vastaan ihminen' %}
+              <fieldset class="second-player">
+                <legend>Pelaaja 2</legend>
+                <div class="move-grid">
+                  {% for avain, (nimi, emoji) in siirrot.items() %}
+                    <label class="move-option">
+                      <input type="radio" name="toka_siirto" value="{{ avain }}" required>
+                      <span class="move-tile"><span class="emoji">{{ emoji }}</span><span>{{ nimi }}</span></span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+            {% endif %}
+            <button class="primary-button" type="submit">Pelaa kierros <span aria-hidden="true">→</span></button>
+          </form>
+        </section>
+        <div class="change-mode"><a class="text-button" href="{{ url_for('valitse_pelimuoto') }}">Vaihda pelimuotoa</a></div>
+      {% endif %}
+      <footer>Tehty tutulla pelilogiikalla, täysin selaimessa pelattavaksi.</footer>
+    </main>
+  </body>
+</html>
