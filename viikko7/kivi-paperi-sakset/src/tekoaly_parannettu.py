@@ -1,5 +1,7 @@
+from tietokone_vastus import TietokoneVastus
+
 # "Muistava tekoäly"
-class TekoalyParannettu:
+class TekoalyParannettu(TietokoneVastus):
     def __init__(self, muistin_koko):
         self._muisti = [None] * muistin_koko
         self._vapaa_muisti_indeksi = 0

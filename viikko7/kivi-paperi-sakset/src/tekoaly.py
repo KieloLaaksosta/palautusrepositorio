@@ -1,4 +1,6 @@
-class Tekoaly:
+from tietokone_vastus import TietokoneVastus
+
+class Tekoaly(TietokoneVastus):
     def __init__(self):
         self._siirto = 0
 
@@ -13,6 +15,5 @@ class Tekoaly:
         else:
             return "s"
 
-    def aseta_siirto(self, siirto):
-        # ei tehdä mitään
+    def aseta_siirto(self, _siirto):
         pass
